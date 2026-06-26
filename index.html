@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 동화 배움터: 5학년 맞춤 독서 도우미 & 첨삭 멘토</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="app-wrapper">
+    <!-- Header Area -->
+    <header>
+      <div class="brand">
+        <span class="brand-icon">📚</span>
+        <div class="brand-title">
+          <h1>AI 동화 배움터</h1>
+          <span>5th Grade Reading Companion</span>
+        </div>
+      </div>
+      
+      <div class="header-controls">
+        <!-- Active Book Selector -->
+        <div class="book-selector-container">
+          <label for="global-book-select">📖 공부할 책:</label>
+          <select id="global-book-select" class="book-select">
+            <!-- Dynamically populated -->
+          </select>
+        </div>
+        
+        <!-- Theme Toggle -->
+        <button id="theme-toggle-btn" class="btn-icon" title="화면 색상 바꾸기" aria-label="Toggle Theme">
+          🌓
+        </button>
+        
+        <!-- Teacher Settings Toggle -->
+        <button id="teacher-mode-btn" class="btn-teacher" title="선생님 설정 관리">
+          ⚙️ 선생님 모드
+        </button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs">
+      <button class="tab-btn active" data-tab="tab-quiz">
+        <span>🎮</span> 퀴즈 어드벤처 [Quiz]
+      </button>
+      <button class="tab-btn" data-tab="tab-chat">
+        <span>💬</span> 캐릭터와의 대화 [Chat]
+      </button>
+      <button class="tab-btn" data-tab="tab-mentor">
+        <span>✍️</span> 감상문 첨삭 멘토 [Mentor]
+      </button>
+    </nav>
+
+    <!-- Tab Content Workspace -->
+    <div class="tab-content-container">
+      
+      <!-- TAB 1: QUIZ ADVENTURE -->
+      <section id="tab-quiz" class="tab-panel active">
+        <div class="quiz-grid">
+          
+          <!-- Left side: Quiz Card -->
+          <div class="card quiz-question-card">
+            <div class="quiz-header">
+              <div class="quiz-num" id="quiz-question-number">Question 1 of 3</div>
+              <div class="quiz-progress-bar">
+                <div class="quiz-progress" id="quiz-progress-indicator"></div>
+              </div>
+            </div>
+            
+            <div class="quiz-question-text" id="quiz-question-text">
+              책을 선택하면 관련 퀴즈가 시작됩니다!
+            </div>
+            
+            <div class="quiz-options" id="quiz-options-container">
+              <!-- Dynamically populated option buttons -->
+            </div>
+            
+            <div class="quiz-footer">
+              <div id="quiz-feedback-msg" style="font-weight: 700; font-size: 14px;"></div>
+              <button id="quiz-submit-btn" class="btn-primary" disabled>
+                정답 확인하기 <span>✔️</span>
+              </button>
+            </div>
+          </div>
+          
+          <!-- Right side: Source Verifier Panel (Teacher/Student Trustworthiness) -->
+          <div class="card quiz-verifier-panel" id="quiz-verifier-panel">
+            <h3 class="card-title">
+              🔍 정답 근거 검증 (Teacher Verification)
+            </h3>
+            <p style="font-size: 13px; color: var(--text-secondary);">
+              AI 퀴즈의 신뢰성을 보장하기 위해 <strong>booksData.js</strong>의 검증된 챕터와 맥락 출처만 제공합니다.
+            </p>
+            
+            <div class="badge-verify">
+              🛡️ 실시간 검증 완료 (Static Verification)
+            </div>
+            
+            <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 10px;">
+              <div style="font-size: 12px; font-weight: 800; color: var(--text-secondary);">해당 챕터:</div>
+              <div class="verifier-chapter" id="verifier-chapter">-</div>
+            </div>
+            
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <div style="font-size: 12px; font-weight: 800; color: var(--text-secondary);">책 속 실제 문맥 (Source Passage):</div>
+              <div class="verifier-text" id="verifier-text">
+                퀴즈 정답을 제출하면 이곳에 정확한 본문 출처 근거가 나타납니다.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: TALK TO CHARACTER -->
+      <section id="tab-chat" class="tab-panel">
+        <div class="chat-layout card">
+          <!-- Sidebar: Character List -->
+          <div class="character-sidebar">
+            <h3 style="font-size: 14px; font-weight: 800; color: var(--text-secondary); margin-bottom: 8px;">
+              대화할 친구 선택
+            </h3>
+            <div class="char-list" id="chat-char-list">
+              <!-- Dynamically populated character cards -->
+            </div>
+          </div>
+          
+          <!-- Main Chat Container -->
+          <div class="chat-container">
+            <!-- Active Character Header Info -->
+            <div class="chat-header-info">
+              <div class="char-avatar" id="active-char-avatar">❓</div>
+              <div class="char-title-area">
+                <div class="char-name" id="active-char-name">캐릭터</div>
+                <div class="char-desc" id="active-char-desc">책을 고르면 대화가 활성화됩니다.</div>
+              </div>
+            </div>
+            
+            <!-- Messages Display Area -->
+            <div class="chat-messages" id="chat-messages-box">
+              <!-- Chat bubbles -->
+            </div>
+            
+            <!-- Quick Suggestion Chips -->
+            <div class="chat-suggestions" id="chat-suggestions-box">
+              <!-- Dynamically populated suggested question chips -->
+            </div>
+            
+            <!-- Chat Input form -->
+            <form id="chat-input-form" class="chat-input-area">
+              <input type="text" id="chat-message-input" class="chat-input" placeholder="바른 말과 부드러운 말투로 대화해 보아요..." autocomplete="off">
+              <button type="submit" class="btn-send" title="전송">
+                ✈️
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: BOOK REPORT MENTOR (DUAL-PANEL) -->
+      <section id="tab-mentor" class="tab-panel">
+        <div class="mentor-welcome">
+          <div class="mentor-welcome-title">
+            <h3>📝 5학년 맞춤 감상문 첨삭 멘토</h3>
+            <p>책을 읽고 느낀 점을 왼쪽에 쓰면, 오른쪽에서 인공지능 선생님이 문단 나누기, 완결성, 문장 다듬기, 맞춤법을 도와줍니다.</p>
+          </div>
+          
+          <!-- Preset buttons for quick test -->
+          <div class="preset-container">
+            <span class="preset-title">💡 연습용 초안 불러오기:</span>
+            <div id="essay-presets-box" style="display: flex; gap: 8px;">
+              <!-- Dynamically populated preset buttons -->
+            </div>
+          </div>
+        </div>
+        
+        <div class="dual-panel-layout">
+          <!-- LEFT PANEL: Student input -->
+          <div class="card notebook-container">
+            <h3 class="card-title">
+              ✍️ 내가 쓴 독서 감상문 (학생 입력 공간)
+            </h3>
+            <textarea id="essay-student-input" class="essay-textarea" placeholder="이곳에 감상문을 쓰거나, 위의 초안 불러오기를 눌러보세요."></textarea>
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+              <span style="font-size: 12px; color: var(--text-secondary);" id="essay-word-count">글자 수: 0자</span>
+              <button id="essay-feedback-btn" class="btn-primary">
+                ✨ AI 첨삭 받기
+              </button>
+            </div>
+          </div>
+          
+          <!-- RIGHT PANEL: Mentor feedback and comparisons -->
+          <div class="card feedback-container">
+            <div class="feedback-views-header">
+              <h3 class="card-title" style="border: none; padding-bottom: 0;">
+                🎓 AI 멘토의 정성 첨삭 결과
+              </h3>
+              
+              <!-- Sub-tabs: Compare Before/After vs Rubric details -->
+              <div class="feedback-modes">
+                <button class="mode-btn active" data-mode="mode-rubrics">📝 4대 영역 피드백</button>
+                <button class="mode-btn" data-mode="mode-diff">🔄 첨삭 전/후 비교</button>
+              </div>
+            </div>
+            
+            <div class="feedback-content-area" id="feedback-content-area">
+              
+              <!-- Empty State -->
+              <div class="feedback-empty" id="feedback-empty-state">
+                <span class="feedback-empty-icon">🦉</span>
+                <div>
+                  <h4 style="font-weight: 700; margin-bottom: 6px;">아직 첨삭을 진행하지 않았어요</h4>
+                  <p style="font-size: 13px; max-width: 320px; margin: 0 auto;">왼쪽에 독서 감상문을 완성한 뒤 아래의 <strong>[AI 첨삭 받기]</strong> 버튼을 클릭해 주세요!</p>
+                </div>
+              </div>
+              
+              <!-- VIEW 1: RUBRIC SCORE CARDS -->
+              <div class="rubrics-grid" id="rubrics-grid-view" style="display: none;">
+                <!-- Filled dynamically by JavaScript -->
+              </div>
+              
+              <!-- VIEW 2: BEFORE VS AFTER COMPARISON BOX -->
+              <div class="comparison-box" id="comparison-diff-view" style="display: none;">
+                <!-- Filled dynamically by JavaScript -->
+              </div>
+              
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- TEACHER MODE MODAL OVERLAY -->
+  <div class="overlay-panel" id="teacher-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>⚙️ 선생님 관리 & 설정 센터</h2>
+        <button id="teacher-close-btn" class="btn-icon" style="width: 32px; height: 32px; font-size: 14px;">❌</button>
+      </div>
+      
+      <div class="modal-body">
+        
+        <!-- Section 1: Gemini API Settings -->
+        <div style="background: var(--bg-primary); padding: 18px; border-radius: var(--border-radius-md); border: 1px solid var(--glass-border);">
+          <h3 style="font-size: 14px; font-weight: 800; margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
+            🔑 Gemini Live API 연동
+          </h3>
+          <div class="form-group" style="margin-bottom: 12px;">
+            <label for="teacher-api-key">Gemini API Key:</label>
+            <input type="password" id="teacher-api-key" class="form-input" placeholder="AI 실시간 첨삭 및 퀴즈 생성을 원하시면 입력하세요...">
+          </div>
+          <div class="api-key-indicator">
+            <span class="dot-status" id="api-status-dot"></span>
+            <span id="api-status-text" style="color: var(--text-secondary); font-weight: 600;">연동 상태: 시뮬레이션 모드 (Offline Mock Engine)</span>
+          </div>
+          <p style="font-size: 11px; color: var(--text-secondary); margin-top: 8px; line-height: 1.4;">
+            ※ API Key를 입력하고 적용하면 학생들의 임의 텍스트 입력에 대해 실제 인공지능이 5학년 수준의 맞춤형 한국어 첨삭 및 문단 구성을 수행합니다. 공백으로 둘 경우 미리 준비된 static 시뮬레이션 결과 및 규칙 기반 간이 분석기가 작동합니다.
+          </p>
+        </div>
+        
+        <!-- Section 2: Add Custom Book -->
+        <div>
+          <h3 style="font-size: 14px; font-weight: 800; margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
+            ➕ 새 도서 등록 (Static Data 확장)
+          </h3>
+          <form id="add-book-form" style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="chapter-source-row">
+              <div class="form-group">
+                <label for="book-title">책 제목:</label>
+                <input type="text" id="book-title" class="form-input" placeholder="예: 심청전" required>
+              </div>
+              <div class="form-group">
+                <label for="book-author">저자:</label>
+                <input type="text" id="book-author" class="form-input" placeholder="예: 작자 미상" required>
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label for="book-desc">간단 도서 소개:</label>
+              <input type="text" id="book-desc" class="form-input" placeholder="예: 아버지를 위해 공양미 삼백 석에 몸을 던진 심청이의 효성 이야기입니다.">
+            </div>
+            
+            <div style="border-top: 1px solid var(--bg-tertiary); padding-top: 12px;">
+              <h4 style="font-size: 12px; font-weight: 800; color: var(--text-secondary); margin-bottom: 8px;">
+                💡 퀴즈 및 출처 직접 생성 (실시간 근거 검증 보장용)
+              </h4>
+              
+              <div class="form-group" style="margin-bottom: 8px;">
+                <label for="book-chapter-title">정답 근거가 들어있는 챕터/장 이름:</label>
+                <input type="text" id="book-chapter-title" class="form-input" placeholder="예: 3장: 인당수로 가는 길" required>
+              </div>
+              
+              <div class="form-group" style="margin-bottom: 8px;">
+                <label for="book-chapter-content">근거 본문 내용 (Chapter Content):</label>
+                <textarea id="book-chapter-content" class="form-input" style="min-height: 80px; resize: vertical; line-height: 1.4;" placeholder="퀴즈 정답의 명확한 근거가 되는 본문을 입력하세요. AI가 퀴즈 출처로 표시합니다..." required></textarea>
+              </div>
+
+              <!-- Mini Generator toggle if API is active -->
+              <div id="ai-generator-hint" style="display: none; background: var(--primary-glow); padding: 10px; border-radius: 6px; font-size: 11px; color: var(--primary-color); font-weight: 600; margin-bottom: 8px;">
+                ⚡ Gemini API가 활성화되어 있어, 본문만 넣으면 인공지능이 퀴즈 문항을 자동 생성할 수도 있습니다!
+              </div>
+
+              <div class="form-group" style="margin-bottom: 8px;">
+                <label for="book-quiz-q">만들 퀴즈 질문 (Question):</label>
+                <input type="text" id="book-quiz-q" class="form-input" placeholder="예: 심청이가 뱃사람들에게 팔려간 값은 무엇인가요?" required>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 8px;">
+                <label>보기 4가지 (Options):</label>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                  <input type="text" id="book-quiz-opt0" class="form-input" placeholder="보기 1" required>
+                  <input type="text" id="book-quiz-opt1" class="form-input" placeholder="보기 2" required>
+                  <input type="text" id="book-quiz-opt2" class="form-input" placeholder="보기 3" required>
+                  <input type="text" id="book-quiz-opt3" class="form-input" placeholder="보기 4" required>
+                </div>
+              </div>
+              
+              <div class="form-group">
+                <label for="book-quiz-correct">정답 인덱스 선택:</label>
+                <select id="book-quiz-correct" class="form-input" style="padding: 10px;">
+                  <option value="0">보기 1이 정답</option>
+                  <option value="1">보기 2이 정답</option>
+                  <option value="2">보기 3이 정답</option>
+                  <option value="3">보기 4이 정답</option>
+                </select>
+              </div>
+            </div>
+            
+            <div style="border-top: 1px solid var(--bg-tertiary); padding-top: 12px;">
+              <h4 style="font-size: 12px; font-weight: 800; color: var(--text-secondary); margin-bottom: 8px;">
+                💬 대화할 캐릭터 이름 및 말투 설정
+              </h4>
+              <div class="chapter-source-row">
+                <div class="form-group">
+                  <label for="book-char-name">캐릭터 이름:</label>
+                  <input type="text" id="book-char-name" class="form-input" placeholder="예: 심청이" required>
+                </div>
+                <div class="form-group">
+                  <label for="book-char-emoji">대표 이모지 (Emoji Avatar):</label>
+                  <input type="text" id="book-char-emoji" class="form-input" placeholder="예: 👧" value="👧" required>
+                </div>
+              </div>
+              <div class="form-group" style="margin-top: 8px;">
+                <label for="book-char-greeting">캐릭터 첫 인사말:</label>
+                <input type="text" id="book-char-greeting" class="form-input" placeholder="예: 안녕? 나는 아버지를 깊이 사랑하는 심청이야..." required>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary" style="justify-content: center; width: 100%; margin-top: 8px;">
+              💾 신규 도서 DB 추가 완료
+            </button>
+          </form>
+        </div>
+
+      </div>
+      
+      <div class="modal-footer">
+        <button id="teacher-save-settings-btn" class="btn-primary">설정 저장 및 닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript imports -->
+  <script src="booksData.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
